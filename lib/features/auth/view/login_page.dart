@@ -97,89 +97,67 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SegmentedButton<_LoginMethod>(
-                    segments: [
-                      ButtonSegment(
+                  AppSegmentedTabs<_LoginMethod>(
+                    tabs: [
+                      AppTab(
                         value: _LoginMethod.email,
-                        icon: const Icon(Icons.alternate_email),
-                        label: AppLabel('loginMethodEmail'.tr),
+                        icon: Icons.alternate_email,
+                        label: 'loginMethodEmail'.tr,
                       ),
-                      ButtonSegment(
+                      AppTab(
                         value: _LoginMethod.phone,
-                        icon: const Icon(Icons.phone_iphone),
-                        label: AppLabel('loginMethodPhone'.tr),
+                        icon: Icons.phone_iphone,
+                        label: 'loginMethodPhone'.tr,
                       ),
                     ],
-                    selected: {_method},
-                    onSelectionChanged: busy
+                    selected: _method,
+                    duration: _switchDuration,
+                    onChanged: busy
                         ? null
-                        : (s) => setState(() {
-                            _method = s.first;
+                        : (m) => setState(() {
+                            _method = m;
                             _formKey.currentState?.reset();
                           }),
                   ),
                   const SizedBox(height: 20),
-                  if (isEmail) ...[
-                    AppTextField(
-                      key: const ValueKey('email'),
-                      controller: _email,
-                      label: 'emailLabel'.tr,
-                      prefixIcon: Icons.alternate_email,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      validator: (v) =>
-                          required(v) ??
-                          (Validators.isValidEmail(v!)
-                              ? null
-                              : 'validationEmail'.tr),
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      key: const ValueKey('password'),
-                      controller: _password,
-                      label: 'passwordLabel'.tr,
-                      prefixIcon: Icons.lock_outline,
-                      obscure: true,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      onSubmitted: (_) => _submit(),
-                      validator: (v) => (v == null || v.isEmpty)
-                          ? 'validationRequired'.tr
-                          : null,
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => context.pushPage(Pages.forgotPassword()),
-                        child: AppLabel('forgotPasswordLink'.tr),
+                  AnimatedSize(
+                    duration: _switchDuration,
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedSwitcher(
+                      duration: _switchDuration,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, if (current != null) current],
+                      ),
+                      transitionBuilder: (child, animation) {
+                        final fromEnd =
+                            (child.key as ValueKey<_LoginMethod>?)?.value ==
+                            _LoginMethod.phone;
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: Offset(fromEnd ? 0.08 : -0.08, 0),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(_method),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: isEmail
+                              ? _emailFields(busy, required)
+                              : _phoneFields(required),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                  ] else ...[
-                    AppTextField(
-                      key: const ValueKey('phone'),
-                      controller: _phone,
-                      label: 'phoneLabel'.tr,
-                      hint: 'phoneHint'.tr,
-                      prefixIcon: Icons.phone_iphone,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-                      ],
-                      onSubmitted: (_) => _submit(),
-                      validator: (v) =>
-                          required(v) ??
-                          (Validators.isValidPhone(v!)
-                              ? null
-                              : 'validationPhone'.tr),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                   AppButton(
                     label: isEmail ? 'loginButton'.tr : 'sendCodeButton'.tr,
                     isLoading: busy,
@@ -206,4 +184,61 @@ class _LoginPageState extends State<LoginPage> {
       },
     );
   }
+
+  static const _switchDuration = Duration(milliseconds: 300);
+
+  List<Widget> _emailFields(bool busy, String? Function(String?) required) => [
+    AppTextField(
+      key: const ValueKey('email'),
+      controller: _email,
+      label: 'emailLabel'.tr,
+      prefixIcon: Icons.alternate_email,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.email],
+      validator: (v) =>
+          required(v) ??
+          (Validators.isValidEmail(v!) ? null : 'validationEmail'.tr),
+    ),
+    const SizedBox(height: 16),
+    AppTextField(
+      key: const ValueKey('password'),
+      controller: _password,
+      label: 'passwordLabel'.tr,
+      prefixIcon: Icons.lock_outline,
+      obscure: true,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.password],
+      onSubmitted: (_) => _submit(),
+      validator: (v) =>
+          (v == null || v.isEmpty) ? 'validationRequired'.tr : null,
+    ),
+    Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: TextButton(
+        onPressed: busy ? null : () => context.pushPage(Pages.forgotPassword()),
+        child: AppLabel('forgotPasswordLink'.tr),
+      ),
+    ),
+    const SizedBox(height: 8),
+  ];
+
+  List<Widget> _phoneFields(String? Function(String?) required) => [
+    AppTextField(
+      key: const ValueKey('phone'),
+      controller: _phone,
+      label: 'phoneLabel'.tr,
+      hint: 'phoneHint'.tr,
+      prefixIcon: Icons.phone_iphone,
+      keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.telephoneNumber],
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))],
+      onSubmitted: (_) => _submit(),
+      validator: (v) =>
+          required(v) ??
+          (Validators.isValidPhone(v!) ? null : 'validationPhone'.tr),
+    ),
+    const SizedBox(height: 24),
+  ];
 }
