@@ -55,6 +55,8 @@ class AccountDetailPage extends StatelessWidget {
                   history.stream.firstWhere((s) => !s.status.isLoading),
                 ]);
               },
+
+              
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [

@@ -43,6 +43,8 @@ class SplashPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 const SizedBox(
+
+                  
                   width: 24,
                   height: 24,
                   child: CircularProgressIndicator(
