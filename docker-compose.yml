@@ -1,5 +1,8 @@
 # Local development stack: PostgreSQL + Redis + backend (dev profile, SIMULATED money).
-# Usage: cp .env.example .env  &&  docker compose up --build
+# Usage: cp .env.example .env, then either
+#   docker compose up -d                     Postgres + Redis only; run the backend from the IDE on :8080
+#   docker compose --profile app up --build  also run the backend in Docker on :8080
+# Only one backend can own port 8080: stop the IDE run before using --profile app.
 services:
   postgres:
     image: postgres:16-alpine
@@ -8,7 +11,8 @@ services:
       POSTGRES_USER: khmerbank
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     ports:
-      - "127.0.0.1:5432:5432"
+      # Host port is configurable: a native PostgreSQL often already holds 5432.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -31,6 +35,7 @@ services:
       retries: 20
 
   backend:
+    profiles: ["app"]   # opt-in, so `docker compose up` leaves :8080 free for the IDE
     build: ./backend
     depends_on:
       postgres:

@@ -4,9 +4,9 @@ spring:
   profiles:
     default: dev
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/khmerbank}
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/khmerbank}
     username: ${DB_USERNAME:khmerbank}
-    password: ${khmerbank:}
+    password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:20}
   jpa:

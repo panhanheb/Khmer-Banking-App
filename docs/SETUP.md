@@ -18,10 +18,14 @@ cp .env.example .env          # then put real random values in .env
 **With Docker** (Postgres + Redis + backend on :8080):
 
 ```bash
-docker compose up --build
-# or only the databases, and run the backend from VS Code (F5 → KhmerBankApplication):
-docker compose up -d postgres redis
+docker compose --profile app up --build
+# or only the databases, and run the backend from the IDE (F5 → KhmerBankApplication):
+docker compose up -d
 ```
+
+The backend container is behind the `app` profile so it never competes with an IDE run for
+port 8080. Run one backend at a time. If a native PostgreSQL already listens on 5432, set
+`DB_PORT=5433` in `.env`; Docker and IDE runs then both use 5433.
 
 **Without Docker (Windows, native PostgreSQL)**: create the `khmerbank` role and database with
 `DB_PASSWORD` from `.env` (asks for the `postgres` superuser password), then press F5 →

@@ -15,7 +15,7 @@ Digital banking for Cambodia — Khmer / English, USD / KHR.
 > Those integrations are defined as interfaces and require licensed, authorized credentials.
 > Money added through the dev-only deposit endpoint is **SIMULATED** and flagged as such.
 
-Quick start: `cp .env.example .env`, then run the backend (`docker compose up --build`, or F5 →
+Quick start: `cp .env.example .env`, then run the backend (`docker compose --profile app up --build`, or F5 →
 `KhmerBankApplication`) and the app (F5 → `dev · debug`). Sign-in uses Firebase Authentication;
 see [docs/SETUP.md](docs/SETUP.md).
 
