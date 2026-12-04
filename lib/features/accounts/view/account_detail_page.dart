@@ -56,7 +56,6 @@ class AccountDetailPage extends StatelessWidget {
                 ]);
               },
 
-              
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [

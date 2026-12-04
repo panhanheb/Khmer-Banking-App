@@ -54,10 +54,6 @@ class ApiException extends Equatable implements Exception {
   final String? traceId;
   final Map<String, String> fieldErrors;
 
-  /// True when the request may not have reached the server. Money-moving
-  /// calls may only be retried with the same Idempotency-Key.
-  bool get isConnectivity => code == networkError || code == timeout;
-
   factory ApiException.fromDioException(DioException e) {
     final inner = e.error;
     if (inner is ApiException) return inner;

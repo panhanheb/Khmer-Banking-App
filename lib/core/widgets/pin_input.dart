@@ -33,10 +33,10 @@ class PinInput extends StatefulWidget {
   final VoidCallback? onBiometric;
 
   @override
-  State<PinInput> createState() => PinInputState();
+  State<PinInput> createState() => _PinInputState();
 }
 
-class PinInputState extends State<PinInput>
+class _PinInputState extends State<PinInput>
     with SingleTickerProviderStateMixin {
   TextEditingController? _ownController;
   late final AnimationController _shake = AnimationController(
@@ -48,8 +48,6 @@ class PinInputState extends State<PinInput>
       widget.controller ?? (_ownController ??= TextEditingController());
 
   String get value => _controller.text;
-
-  void clear() => _controller.clear();
 
   @override
   void initState() {

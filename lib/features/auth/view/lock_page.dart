@@ -18,8 +18,6 @@ class LockPage extends StatefulWidget {
   State<LockPage> createState() => _LockPageState();
 }
 
-
-
 class _LockPageState extends State<LockPage> {
   bool _busy = false;
   bool _failed = false;

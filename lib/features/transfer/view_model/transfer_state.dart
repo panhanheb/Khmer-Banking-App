@@ -51,7 +51,6 @@ class TransferState extends Equatable {
   final TransferOperation? errorOrigin;
   final AmountError? amountError;
 
-  bool get isBusy => pending != null;
   bool get isSubmitting => pending == TransferOperation.submit;
   bool get isCompleted => receipt != null;
 

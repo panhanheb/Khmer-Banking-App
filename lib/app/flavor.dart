@@ -20,8 +20,6 @@ extension FlavorX on Flavor {
     Flavor.preprod => preprod.DefaultFirebaseOptions.currentPlatform,
     Flavor.prod => prod.DefaultFirebaseOptions.currentPlatform,
   };
-
-  bool get isProd => this == Flavor.prod;
 }
 
 /// Flavor the app was built with (`--flavor`). Falls back to [Flavor.dev]
