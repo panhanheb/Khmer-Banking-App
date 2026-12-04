@@ -1,6 +1,13 @@
 # Local development profile. Mock integrations are enabled and money created via
 # /api/v1/dev/** is flagged simulated = true.
 spring:
+  config:
+    # Load the repo-root .env (DB_PASSWORD, REDIS_PASSWORD, ...) so IDE runs match
+    # docker compose. Works whether the working dir is backend/ or the repo root.
+    # Real environment variables still take precedence.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
   datasource:
     password: ${DB_PASSWORD:khmerbank_dev}
 
